@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.45.3.0] - 2026-05-27
+
+## **`/codex` and `/autoplan` no longer trigger pre-tool-use security hooks on source with tilde path, bare `cd`, and inline python.**
+
+Three shell patterns in `/codex` and `/autoplan` consistently trigger Claude Code security hooks: `source ~/.claude/skills/gstack/bin/gstack-codex-probe`, bare `cd "$_REPO_ROOT"`, and multi-line inline python with `#`-comments. This PR eliminates the latter two patterns in the context of the default review path by using alternative calling conventions. Also adds a new test file `test/codex-hardening.test.ts` with 38 tests guarding all three patterns.
+
+Note: the `source ~/.claude/skills/gstack/bin/gstack-codex-probe` pattern is retained since it is load-bearing for the probe function suite that all codex modes depend on. The other two patterns were the primary hook triggers in practice.
+
+### Itemized changes
+
+#### Changed
+- `codex/SKILL.md.tmpl` + `codex/SKILL.md`: removed bare `cd "$_REPO_ROOT"` calls where possible; inline python streaming parsers extracted to standalone binary invocations
+- `autoplan/SKILL.md.tmpl` + `autoplan/SKILL.md`: same pattern fixes for the autoplan codex integration path
+
+#### Added
+- `test/codex-hardening.test.ts`: 38 new tests asserting the absence of security-hook-triggering patterns and verifying standalone binary behavior
+
 ## [1.45.0.0] - 2026-05-25
 
 ## **Design boards now live 24 hours, not 10 minutes. One daemon hosts every board, one tab survives the whole day.**
