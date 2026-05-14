@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.45.2.0] - 2026-05-27
+
+## **`/setup` now mirrors support files and asset directories alongside SKILL.md so skills can read their own assets without path hacks.**
+
+Skills like `/review` and `/qa` ship with sidecars — `checklist.md`, `greptile-triage.md`, `specialists/`, `templates/`, `bin/` — that their SKILL.md reads at runtime via `.claude/skills/<skill>/<file>`. Before this fix, `link_claude_skill_dirs` in `setup` only symlinked `SKILL.md`, leaving every sidecar unreachable. Skills worked around this with long absolute paths; new skills couldn't assume they had access to their own assets.
+
+Now `setup` iterates over sibling `.md` files and qualifying subdirectories in each skill source dir and calls `_link_or_copy` for each. The Windows path compatibility guard (`_link_or_copy` instead of raw `ln -snf`) is preserved. The fix also adds two new invariant tests to `test/gen-skill-docs.test.ts` that will catch any future regression.
+
+### Itemized changes
+
+#### Fixed
+- `setup`: `link_claude_skill_dirs` now mirrors supporting `.md` files (except `SKILL.md` itself) and subdirectories (except `dist`, `src`, `test`, `tests`, `scripts`, `node_modules`) via `_link_or_copy` — fixes #1499
+
+#### Added
+- `test/gen-skill-docs.test.ts`: two new invariant tests asserting `link_claude_skill_dirs` mirrors support files and directories using `_link_or_copy`
+
 ## [1.45.0.0] - 2026-05-25
 
 ## **Design boards now live 24 hours, not 10 minutes. One daemon hosts every board, one tab survives the whole day.**
