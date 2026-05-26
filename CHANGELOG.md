@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.45.1.0] - 2026-05-27
+
+## **Bash syntax validation now catches broken shell code in SKILL.md files before it ships to users.**
+
+Every generated SKILL.md is machine-readable prompt text — but the bash code blocks inside are real commands agents run. Until now, a typo like `2/dev/null` instead of `2>/dev/null`, or a missing closing code fence that swallows prose as bash, would pass all tests and break silently in the field. This release adds `test/skill-bash-syntax.test.ts`, a gate-tier free test that extracts all 1327+ bash blocks across all 53 skill files and runs `bash -n` (parse-only, no execution) on each.
+
+| Metric | Before | After |
+|--------|--------|-------|
+| Bash blocks validated per `bun test` | 0 | 1327+ |
+| SKILL.md files covered | 0 | 53 |
+| Runtime cost | — | ~4s, free |
+| First bug caught | — | unclosed fence in `codex/SKILL.md` |
+
+The test also found and fixed a real bug: `codex/SKILL.md` had a bash block missing its closing ` ``` ` fence, causing prose text with backtick-quoted identifiers to be parsed as shell code.
+
+### Itemized changes
+
+#### Added
+- `test/skill-bash-syntax.test.ts`: gate-tier free test; runs `bash -n` on all `\`\`\`bash` blocks in all 53 generated SKILL.md files; angle-bracket placeholders preprocessed to `PLACEHOLDER` to avoid false positives
+
+#### Fixed
+- `codex/SKILL.md` + `codex/SKILL.md.tmpl`: missing closing fence on the resumed-session bash block
+
 ## [1.45.0.0] - 2026-05-25
 
 ## **Design boards now live 24 hours, not 10 minutes. One daemon hosts every board, one tab survives the whole day.**
